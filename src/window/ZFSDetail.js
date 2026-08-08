@@ -41,6 +41,33 @@ Ext.define('Proxmox.window.ZFSDetail', {
             Proxmox.Utils.monStoreErrors(me, me.lookup('status').getStore().rstore);
             me.reload();
         },
+
+        onDeviceSelectionChange: function (model, selected) {
+            let me = this;
+            let view = me.getView();
+            let record = selected[0];
+            let canReplace = !!record && record.get('leaf') && record.get('state') !== 'ONLINE';
+            view.down('#replacebtn').setDisabled(!canReplace);
+        },
+
+        replaceDisk: function () {
+            let me = this;
+            let view = me.getView();
+            let selection = me.lookup('devices').getSelectionModel().getSelection();
+            if (!selection.length) {
+                return;
+            }
+
+            Ext.create('Proxmox.window.ZFSReplaceDisk', {
+                nodename: view.nodename,
+                zpool: view.zpool,
+                olddevice: selection[0].get('name'),
+                listeners: {
+                    destroy: () => me.reload(),
+                },
+                autoShow: true,
+            });
+        },
     },
 
     modal: true,
@@ -65,6 +92,13 @@ Ext.define('Proxmox.window.ZFSDetail', {
             text: gettext('Reload'),
             iconCls: 'fa fa-refresh',
             handler: 'reload',
+        },
+        {
+            text: gettext('Replace Disk'),
+            iconCls: 'fa fa-exchange',
+            itemId: 'replacebtn',
+            disabled: true,
+            handler: 'replaceDisk',
         },
     ],
 
@@ -124,6 +158,9 @@ Ext.define('Proxmox.window.ZFSDetail', {
             cbind: {
                 zpool: '{zpoolUri}',
                 nodename: '{nodename}',
+            },
+            listeners: {
+                selectionchange: 'onDeviceSelectionChange',
             },
             columns: [
                 {

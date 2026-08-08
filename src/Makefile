@@ -90,6 +90,7 @@ JSSRC=					\
 	window/LanguageEdit.js		\
 	window/DiskSmart.js		\
 	window/ZFSDetail.js		\
+	window/ZFSReplaceDisk.js	\
 	window/Certificates.js		\
 	window/ConsentModal.js		\
 	window/ACMEAccount.js		\
